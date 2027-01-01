@@ -10,7 +10,7 @@ or [view all releases](https://github.com/lofi-town/lofi-town-anki/releases).
 <table>
   <tr>
     <td><img src="docs/images/lofi-town-panel.jpeg" alt="The live Lofi Town panel inside Anki" width="320"></td>
-    <td><img src="docs/images/settings.jpeg" alt="Lofi Town theme and study settings" width="640"></td>
+    <td><img src="docs/images/settings.png" alt="Lofi Town study settings and Check for updates button" width="640"></td>
   </tr>
   <tr>
     <td align="center">Live town panel</td>
@@ -74,7 +74,8 @@ Get-FileHash .\lofi-town.ankiaddon -Algorithm SHA256
   Keep Anki running until sign-in finishes.
 
 Panel visibility, size, placement, zoom, settings, and the isolated Lofi Town
-browser profile are stored locally by the add-on.
+browser profile are stored locally by the add-on. If you hide the panel before
+quitting Anki, the town waits to load until you open it again.
 
 The embedded Lofi Town service uses its own account, cookie, and service data.
 See [PRIVACY.md](PRIVACY.md) and the
@@ -82,15 +83,20 @@ See [PRIVACY.md](PRIVACY.md) and the
 
 ## Update
 
+**From 1.4.0 onward**, choose **Tools > Check for Lofi Town Updates...**.
+Choose **Install update**. Anki downloads, verifies and installs the package.
+Restart Anki when you finish studying.
+
+GitHub installations also check for updates once a day on Decks. Choose
+**Later** to keep studying. Starting in 1.4.1, you can return to
+**Tools > Lofi Town Settings...** and choose the available version or
+**Check for updates**. Turn off **Check GitHub for updates daily** there
+if you prefer to check manually.
+
 **If you have 1.3.1 or earlier**, [download the update](https://github.com/lofi-town/lofi-town-anki/releases/latest/download/lofi-town.ankiaddon).
 Open the file with Anki Desktop and restart Anki. If the file does not open,
 choose **Tools > Add-ons > Install from file**. Leave the old copy installed so
 Anki keeps your settings and local Lofi Town session.
-
-**From 1.4.0 onward**, GitHub installations check for updates on Decks once a day.
-Choose **Install update** in the popup, then restart Anki. Choose **Later** to
-keep studying. You can also choose **Tools > Check for Lofi Town Updates...**.
-To stop automatic checks, turn off **Check GitHub for updates daily** in settings.
 
 If you installed from AnkiWeb, use **Tools > Add-ons > Check for Updates**.
 Keep using the same installation source to avoid duplicate copies.

@@ -191,7 +191,7 @@ class LofiTownDock(QDockWidget):
         self.webview.loadFinished.connect(self._on_load_finished)
         self.webview.navigationRejected.connect(self._on_navigation_rejected)
         self.webview.processFailed.connect(self._show_error)
-        self.visibilityChanged.connect(lambda _visible: self._schedule_state_save())
+        self.visibilityChanged.connect(self._on_visibility_changed)
         self.topLevelChanged.connect(self._on_top_level_changed)
         self.dockLocationChanged.connect(self._on_dock_location_changed)
 
@@ -200,6 +200,7 @@ class LofiTownDock(QDockWidget):
         self._save_timer.setInterval(250)
         self._save_timer.timeout.connect(self._save_state)
         self.stack.setCurrentWidget(self.loading_view)
+        self.loading_mascot.set_active(False)
         self.webview.load_app()
 
     def restore_floating_geometry(self) -> None:
@@ -208,9 +209,7 @@ class LofiTownDock(QDockWidget):
             self.restoreGeometry(QByteArray.fromBase64(geometry.encode("ascii")))
 
     def reload_app(self) -> None:
-        self.stack.setCurrentWidget(self.loading_view)
-        self.loading_mascot.set_active(True)
-        self.progress.setValue(0)
+        self._on_load_started()
         self.webview.reload()
 
     def set_motion(self, motion: str) -> None:
@@ -312,7 +311,7 @@ class LofiTownDock(QDockWidget):
     def _on_load_started(self) -> None:
         self._navigation_rejected = False
         self.progress.setValue(0)
-        self.loading_mascot.set_active(True)
+        self.loading_mascot.set_active(self.isVisible())
         self.stack.setCurrentWidget(self.loading_view)
 
     def _on_load_finished(self, succeeded: bool) -> None:
@@ -325,7 +324,14 @@ class LofiTownDock(QDockWidget):
 
     def _on_navigation_rejected(self) -> None:
         self._navigation_rejected = True
+        self.loading_mascot.set_active(False)
         self.stack.setCurrentWidget(self.webview)
+
+    def _on_visibility_changed(self, visible: bool) -> None:
+        self.loading_mascot.set_active(
+            visible and self.stack.currentWidget() is self.loading_view
+        )
+        self._schedule_state_save()
 
     def _show_error(self) -> None:
         self.loading_mascot.set_active(False)
@@ -349,8 +355,10 @@ class LofiTownDock(QDockWidget):
     def _save_state(self) -> None:
         if self._disposed:
             return
-        self._state = self.capture_state()
-        self._on_state_change(self._state)
+        state = self.capture_state()
+        if state != self._state:
+            self._state = state
+            self._on_state_change(state)
 
 
 def _stylesheet() -> str:

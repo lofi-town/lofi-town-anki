@@ -5,15 +5,20 @@ import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import Future
 from datetime import date, timedelta
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 os.environ.setdefault("QTWEBENGINE_DISABLE_SANDBOX", "1")
 
 from aqt.qt import (
+    QAction,
     QApplication,
     QEventLoop,
     QMainWindow,
+    QMessageBox,
     QMovie,
     Qt,
     QTimer,
@@ -21,11 +26,13 @@ from aqt.qt import (
     QWebEnginePage,
 )
 
+from addon import update_dialog
 from addon.configuration import DEFAULT_CONFIG
 from addon.dock import LofiTownDock
 from addon.fonts import load_cozy_font_family
 from addon.settings_dialog import ThemeSettingsDialog
 from addon.state import DEFAULT_STATE
+from addon.updates import PACKAGE, Release
 from addon.web_assets import build_recap_bootstrap, build_session_bootstrap
 
 WEB_ROOT = Path(__file__).resolve().parents[1] / "addon" / "web"
@@ -86,11 +93,24 @@ def check_activity(window: QMainWindow) -> None:
               const nextDisabled = get(".next").disabled;
               get(".prev").click();
               const previous = Number(get(".range").textContent);
+              const first = get(".day");
+              first.dispatchEvent(new MouseEvent("mouseover", {bubbles:true}));
+              const hover = get(".detail").textContent === first.title;
+              first.focus();
+              first.dispatchEvent(new KeyboardEvent("keydown", {
+                bubbles: true, key: "ArrowDown"
+              }));
+              const stop = get(".day[tabindex='0']");
+              // A headless page has no focused window to send focusin.
+              stop.dispatchEvent(new FocusEvent("focusin", {bubbles: true}));
+              const focus = stop === root.querySelectorAll(".day")[1] &&
+                get(".detail").textContent === stop.title;
               get(".range").click();
               get("[aria-current]").click();
               const month = days();
               get("[data-scale=week]").click();
-              return {year, month, week: days(), previous, today, nextDisabled,
+              return {year, month, week: days(), previous, today,
+                      nextDisabled, hover, focus,
                       streak: get(".streak").textContent};
             })()
             """,
@@ -100,6 +120,7 @@ def check_activity(window: QMainWindow) -> None:
         assert result["week"] == 7
         assert result["previous"] == today.year - 1
         assert result["nextDisabled"]
+        assert result["hover"] and result["focus"], result
         assert result["streak"] == f"{streak}-day streak"
         expected_count = counts.get(today.isoformat(), 0)
         assert str(result["today"]).endswith(f"· {expected_count} answers")
@@ -290,6 +311,62 @@ def check_session_recap(window: QMainWindow) -> None:
     assert "focus block" not in goal_only["text"]
 
 
+def check_updates(window: QMainWindow, addon_path: Path) -> None:
+    manager = Mock()
+    manager.addonsFolder.return_value = str(addon_path)
+    manager.getConfig.return_value = {"theme": DEFAULT_CONFIG}
+    window.addonManager = manager
+    window.form = SimpleNamespace(menuTools=window.menuBar().addMenu("Tools"))
+    window.taskman = Mock()
+    window.state = "deckBrowser"
+    release = Release("2.0.0", "0" * 64)
+    checked: Future[Release] = Future()
+    checked.set_result(release)
+    downloaded: Future[bytes] = Future()
+    downloaded.set_result(b"verified package")
+
+    def choose(dialog: QMessageBox) -> int:
+        button = next(
+            b for b in dialog.buttons() if b.text().replace("&", "") == choice
+        )
+        button.click()
+        return 0
+
+    with (
+        patch.object(update_dialog, "mw", window),
+        patch.object(QMessageBox, "exec", choose),
+        patch.object(update_dialog, "showInfo") as info,
+    ):
+        updates = update_dialog.UpdateChecker(PACKAGE)
+        updates._on_decks()
+        assert not updates.action.isEnabled()
+        window.state = "review"
+        window.taskman.run_in_background.call_args.args[1](checked)
+        assert updates.pending
+        window.taskman.with_progress.assert_not_called()
+        window.state = "deckBrowser"
+        choice = "Later"
+        updates._on_decks()
+        assert not updates.pending and updates.action.isEnabled()
+        assert updates.action.iconText() == "Update to 2.0.0"
+        manager.getConfig.reset_mock()
+        updates._on_decks()
+        manager.getConfig.assert_not_called()
+        window.taskman.with_progress.assert_not_called()
+        choice = "Install update"
+        updates.action.trigger()
+        assert not updates.action.isEnabled()
+        window.taskman.with_progress.assert_called_once()
+        manager.install.assert_not_called()
+        window.taskman.with_progress.call_args.args[1](downloaded)
+        assert manager.install.call_args.args[0].read() == b"verified package"
+        assert not updates.action.isEnabled() and not updates.timer.isActive()
+        assert "Restart Anki" in info.call_args.args[0]
+        native = update_dialog.UpdateChecker("123456")
+        native.action.trigger()
+        window.check_for_addon_updates.assert_called_once_with(by_user=True)
+
+
 def run_smoke(addon_path: Path) -> None:
     app = QApplication.instance() or QApplication(["lofi-town-anki-smoke"])
     failures: list[BaseException] = []
@@ -300,6 +377,8 @@ def run_smoke(addon_path: Path) -> None:
         nonlocal dock, window
         try:
             window = QMainWindow()
+            window.check_for_addon_updates = Mock()
+            check_updates(window, addon_path)
             (addon_path / "user_files").mkdir()
             resources = Path(__file__).parents[1] / "addon" / "resources"
             (addon_path / "resources").symlink_to(resources)
@@ -316,9 +395,7 @@ def run_smoke(addon_path: Path) -> None:
             assert dock.loading_mascot.movie().isValid()
             assert dock.loading_mascot.movie().frameCount() > 1
             dock.set_motion("reduced")
-            assert (
-                dock.loading_mascot.movie().state() == QMovie.MovieState.NotRunning
-            )
+            assert dock.loading_mascot.movie().state() == QMovie.MovieState.NotRunning
             assert dock.webview.page() is not None
             assert any(
                 script.name() == "lofi-town-anki-bridge"
@@ -348,19 +425,31 @@ def run_smoke(addon_path: Path) -> None:
             check_session_recap(window)
 
             saved_themes: list[dict[str, object]] = []
+            update_clicks: list[bool] = []
+            update = QAction("Check for Lofi Town Updates...", window)
+            update.setIconText("Check for updates")
+            update.triggered.connect(update_clicks.append)
             settings = ThemeSettingsDialog(
                 window,
                 DEFAULT_CONFIG,
                 dark_mode=True,
                 ankihub_installed=False,
                 save=saved_themes.append,
+                update_action=update,
+                github_updates=True,
             )
+            assert settings._update_button.text() == "Check for updates"
+            settings._update_button.click()
+            assert update_clicks == [False] and not saved_themes
+            update.setEnabled(False)
+            assert not settings._update_button.isEnabled()
+            update.setIconText("Restart Anki to finish")
+            assert settings._update_button.text() == "Restart Anki to finish"
             assert settings.font().family() == font_family
             assert settings._preview_mascot.movie().isValid()
             settings._set_combo(settings._motion, "reduced")
             assert (
-                settings._preview_mascot.movie().state()
-                == QMovie.MovieState.NotRunning
+                settings._preview_mascot.movie().state() == QMovie.MovieState.NotRunning
             )
             settings._palette_buttons["grape"].click()
             assert settings._draft["palette"] == "grape"

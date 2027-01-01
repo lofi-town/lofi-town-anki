@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from aqt.qt import (
+    QAction,
     QButtonGroup,
     QCheckBox,
     QColor,
@@ -22,6 +23,7 @@ from aqt.qt import (
     QSlider,
     QSpinBox,
     Qt,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -30,6 +32,7 @@ from .configuration import DEFAULT_CONFIG, PALETTES, normalize_config, theme_tok
 from .fonts import load_cozy_font_family
 from .mascot import CozyBunnyLabel
 from .study_settings import StudyCompanionSettings, StudyCompanionValues
+from .updates import VERSION
 
 
 class ThemeSettingsDialog(QDialog):
@@ -40,6 +43,8 @@ class ThemeSettingsDialog(QDialog):
         dark_mode: bool,
         ankihub_installed: bool,
         save: Callable[[dict[str, Any]], None],
+        update_action: QAction,
+        github_updates: bool,
     ) -> None:
         super().__init__(parent)
         self._saved = normalize_config(config)
@@ -52,7 +57,7 @@ class ThemeSettingsDialog(QDialog):
         self.clear_activity = False
 
         self.setObjectName("lofiTownSettings")
-        self.setWindowTitle("Lofi Town Settings")
+        self.setWindowTitle(f"Lofi Town {VERSION} Settings")
         self.setMinimumSize(820, 610)
         self.resize(900, 650)
         if font_family := load_cozy_font_family():
@@ -63,6 +68,8 @@ class ThemeSettingsDialog(QDialog):
         root.setSpacing(18)
         root.addWidget(self._build_preview(), 5)
         root.addWidget(self._build_controls(ankihub_installed), 6)
+        self._update_button.setDefaultAction(update_action)
+        self._check_updates.setVisible(github_updates)
         self._load_controls(self._draft)
         self._connect_controls()
         self._update_preview()
@@ -175,7 +182,14 @@ class ThemeSettingsDialog(QDialog):
 
         title = QLabel("Study room", content)
         title.setObjectName("title")
-        layout.addWidget(title)
+        header = QHBoxLayout()
+        header.addWidget(title)
+        header.addStretch(1)
+        self._update_button = QToolButton(content)
+        self._update_button.setObjectName("updateButton")
+        self._update_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+        header.addWidget(self._update_button)
+        layout.addLayout(header)
         if ankihub_installed:
             status = QLabel("AnkiHub views are excluded from theming.", content)
             status.setObjectName("compatibilityBadge")
@@ -736,6 +750,20 @@ QFrame#footer {{
 QLabel#footerStatus {{
     color: {tokens["text_muted"]};
     font-size: 11px;
+}}
+QToolButton#updateButton {{
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 750;
+    color: {tokens["accent_ink"]};
+    background: {tokens["accent_soft"]};
+}}
+QToolButton#updateButton:hover, QToolButton#updateButton:focus {{
+    background: {tokens["hover"]};
+}}
+QToolButton#updateButton:disabled {{
+    color: {tokens["text_muted"]};
+    background: {tokens["secondary"]};
 }}
 QPushButton#resetButton, QPushButton#cancelButton, QPushButton#saveButton {{
     border-radius: 999px;

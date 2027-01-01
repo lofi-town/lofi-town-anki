@@ -20,7 +20,8 @@ The add-on leaves card templates and AnkiHub views unchanged.
   from this computer by local date in each Anki profile, starting when enabled.
 - `study_bunny` adds a bunny and progress toward 25 daily answers on Decks.
 - `check_updates` allows daily GitHub release checks for file installations.
-  Choose **Tools > Check for Lofi Town Updates...** to check manually.
+  Choose **Check for updates** in Lofi Town Settings to check manually.
+  Select **Install update** and restart Anki when you finish studying.
 - `session_hud` turns on the optional reviewer strip and session recaps.
 
 The optional reviewer strip shows reviewer answer events and Anki's rendered

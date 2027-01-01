@@ -70,11 +70,14 @@ class AddonController:
         gui_hooks.deck_browser_did_render.append(self._updates.on_decks)
 
     def on_profile_open(self) -> None:
-        if self.dock is not None:
-            return
-
         self._theme_config = self._read_theme_config()
         state = self._read_state()
+        self.action.setEnabled(True)
+        self.apply_native_style()
+        if state["visible"] and self.dock is None:
+            self._create_dock(state)
+
+    def _create_dock(self, state: DockState) -> None:
         area = (
             Qt.DockWidgetArea.LeftDockWidgetArea
             if state["area"] == "left"
@@ -101,28 +104,28 @@ class AddonController:
                     [dock], [state["width"]], Qt.Orientation.Horizontal
                 ),
             )
-        dock.setVisible(state["visible"])
         dock.visibilityChanged.connect(self.action.setChecked)
-        self.action.setEnabled(True)
+        dock.show()
         self.action.setChecked(dock.isVisible())
-        self.apply_native_style()
 
     def on_profile_close(self) -> None:
         self._review_session.close()
+        self.action.setChecked(False)
+        self.action.setEnabled(False)
         dock = self.dock
         if dock is None:
             return
         self._write_state(dock.capture_state())
         self.dock = None
-        self.action.setChecked(False)
-        self.action.setEnabled(False)
         dock.dispose()
         mw.removeDockWidget(dock)
         dock.deleteLater()
 
     def _toggle_dock(self, visible: bool) -> None:
-        if self.dock is not None:
-            self.dock.setVisible(visible)
+        if visible:
+            self.show_lofi_town()
+        elif self.dock is not None:
+            self.dock.hide()
 
     def open_theme_settings(self, *_args: Any) -> None:
         self._theme_config = self._read_theme_config()
@@ -132,12 +135,15 @@ class AddonController:
             dark_mode=theme_manager.night_mode,
             ankihub_installed=self._ankihub_installed(),
             save=self._write_theme_config,
+            update_action=self._updates.action,
+            github_updates=self._updates.managed,
         )
         if dialog.exec():
             if dialog.clear_activity and mw.pm.profile is not None:
                 mw.pm.profile.pop(PROFILE_KEY, None)
                 mw.pm.save()
             mw.reset()
+        dialog.deleteLater()
 
     def on_webview_will_set_content(
         self,
@@ -276,7 +282,10 @@ class AddonController:
         return (True, None)
 
     def show_lofi_town(self) -> None:
+        if not self.action.isEnabled():
+            return
         if self.dock is None:
+            self._create_dock(self._read_state())
             return
         self.dock.show()
         self.dock.raise_()
@@ -337,6 +346,8 @@ class AddonController:
     @staticmethod
     def _write_state(state: DockState) -> None:
         current: dict[str, Any] = mw.addonManager.getConfig(__name__) or {}
+        if normalize_state(current) == state:
+            return
         current.update(state)
         mw.addonManager.writeConfig(__name__, current)
 

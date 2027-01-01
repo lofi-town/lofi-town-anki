@@ -13,7 +13,7 @@
 
 Keep the live Lofi Town beside your flashcards in a resizable Anki panel.
 
-![The live Lofi Town panel inside Anki](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.0/docs/images/lofi-town-panel.jpeg)
+![The live Lofi Town panel inside Anki](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.1/docs/images/lofi-town-panel.jpeg)
 
 ### Included
 
@@ -33,7 +33,7 @@ Keep the live Lofi Town beside your flashcards in a resizable Anki panel.
   reduced motion, and low-resource mode.
 - Sign in with Google or Discord through the system browser.
 
-![Lofi Town appearance and study settings](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.0/docs/images/settings.jpeg)
+![Lofi Town appearance and study settings](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.1/docs/images/settings.png)
 
 ### Collection safety
 

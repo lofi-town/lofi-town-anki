@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
 import tempfile
+from datetime import date, timedelta
 from pathlib import Path
 
 os.environ.setdefault("QTWEBENGINE_DISABLE_SANDBOX", "1")
@@ -60,6 +62,47 @@ def run_web_script(
     page.deleteLater()
     assert result
     return result[0]
+
+
+def check_activity(window: QMainWindow) -> None:
+    today = date.today()
+    runtime = (WEB_ROOT / "activity.js").read_text(encoding="utf-8")
+    for days, streak in [([], 0), ([0, 1, 2, 4], 3), ([1, 2], 2), ([2], 0)]:
+        counts = {(today - timedelta(days=d)).isoformat(): 20 for d in days}
+        result = run_web_script(
+            window,
+            f"""<html><body>
+              <section id="lofi-activity" data-counts='{json.dumps(counts)}'></section>
+              <script>{runtime}</script>
+            </body></html>""",
+            "https://anki.local/decks",
+            """
+            (() => {
+              const root = document.getElementById("lofi-activity");
+              const get = selector => root.querySelector(selector);
+              const days = () => root.querySelectorAll(".day").length;
+              const year = days();
+              const today = get("[aria-current]").title;
+              const nextDisabled = get(".next").disabled;
+              get(".prev").click();
+              const previous = Number(get(".range").textContent);
+              get(".range").click();
+              get("[aria-current]").click();
+              const month = days();
+              get("[data-scale=week]").click();
+              return {year, month, week: days(), previous, today, nextDisabled,
+                      streak: get(".streak").textContent};
+            })()
+            """,
+        )
+        assert result["year"] in (365, 366)
+        assert result["month"] in (28, 29, 30, 31)
+        assert result["week"] == 7
+        assert result["previous"] == today.year - 1
+        assert result["nextDisabled"]
+        assert result["streak"] == f"{streak}-day streak"
+        expected_count = counts.get(today.isoformat(), 0)
+        assert str(result["today"]).endswith(f"· {expected_count} answers")
 
 
 def check_session_hud(window: QMainWindow) -> None:
@@ -300,6 +343,7 @@ def run_smoke(addon_path: Path) -> None:
             assert dock.stack.currentWidget() is dock.webview
             dock.webview.bridge.getOAuthCallbackUrl()
             assert dock.webview.bridge._callback_server.running
+            check_activity(window)
             check_session_hud(window)
             check_session_recap(window)
 
@@ -321,6 +365,16 @@ def run_smoke(addon_path: Path) -> None:
             settings._palette_buttons["grape"].click()
             assert settings._draft["palette"] == "grape"
             study = settings._study_settings
+            assert settings._preview_session.isHidden()
+            assert settings._opacity.isEnabled()
+            settings._low_resource.click()
+            assert not settings._opacity.isEnabled()
+            settings._low_resource.click()
+            settings._opacity.setValue(17)
+            settings._activity.click()
+            assert not settings._bunny.isEnabled()
+            settings._check_updates.click()
+            study.session_hud.click()
             study.focus_minutes.setValue(40)
             study.break_minutes.setValue(8)
             study.session_target_answers.setValue(60)
@@ -335,6 +389,9 @@ def run_smoke(addon_path: Path) -> None:
             assert not settings._preview_session.isHidden()
             settings._save_and_close()
             assert saved_themes[0]["palette"] == "grape"
+            assert saved_themes[0]["village_opacity"] == 17
+            assert saved_themes[0]["study_activity"] is False
+            assert saved_themes[0]["check_updates"] is False
             settings.deleteLater()
 
             dock.dispose()

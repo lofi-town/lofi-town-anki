@@ -10,6 +10,7 @@ AGPL:
 
 - `addon/resources/lofitownicon.png`
 - `addon/resources/animations/cozy-bunny.gif`
+- `addon/resources/town-square.webp`
 
 Permission is granted to copy and redistribute those files, unmodified, as
 part of an unmodified official Lofi Town for Anki release. Modified

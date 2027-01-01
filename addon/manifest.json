@@ -1,4 +1,6 @@
 {
   "package": "lofi_town_anki",
-  "name": "Lofi Town"
+  "name": "Lofi Town",
+  "human_version": "1.4.0",
+  "homepage": "https://github.com/lofi-town/lofi-town-anki"
 }

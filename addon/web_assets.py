@@ -17,7 +17,6 @@ def _payload(config: dict[str, Any], view: str) -> dict[str, Any]:
         "density": normalized["density"],
         "motion": normalized["motion"],
         "texture": normalized["texture"],
-        "reviewBackdrop": normalized["review_backdrop"],
         "reviewFocusMode": session_enabled and normalized["review_focus_mode"],
         "showRatingShortcuts": session_enabled
         and normalized["show_rating_shortcuts"],
@@ -49,7 +48,6 @@ def _apply_theme_script(data: str) -> str:
   root.dataset.lofiDensity = config.density;
   root.dataset.lofiMotion = config.motion;
   root.dataset.lofiTexture = config.texture ? "on" : "off";
-  root.dataset.lofiReviewBackdrop = config.reviewBackdrop ? "on" : "off";
   root.dataset.lofiFocusMode = config.reviewFocusMode ? "on" : "off";
   root.dataset.lofiRatingShortcuts = config.showRatingShortcuts ? "on" : "off";
   root.dataset.lofiLowResource = config.lowResource ? "on" : "off";
@@ -142,7 +140,8 @@ def build_dynamic_bootstrap(
         sort_keys=True,
     )
     show_recap = json.dumps(
-        normalized["lofi_town_breaks"] or summary is not None
+        (normalized["session_hud"] and normalized["lofi_town_breaks"])
+        or summary is not None
     )
     return f"""
 (() => {{

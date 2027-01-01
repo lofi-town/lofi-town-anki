@@ -11,15 +11,23 @@ updates the panel values as you move, resize, show, or hide Lofi Town.
 - `zoom_factor`: Web content scale, from 0.5 to 2.0.
 
 The `theme` section stores the selected Lofi Town accent, color mode, spacing,
-text scale, corner radius, motion, texture, and optional review backdrop.
-Theme hooks only target Anki's built-in deck, overview, toolbar, and review
-control views. Card templates and AnkiHub-owned views are not modified.
+text scale, corner radius, motion, texture, and optional village background.
+The add-on leaves card templates and AnkiHub views unchanged.
 
-The optional study companion shows reviewer answer events and Anki's rendered
+- `review_backdrop` shows the village behind cards. `village_opacity` accepts
+  5 to 35 percent. Low-resource mode hides the village.
+- `study_activity` shows a heatmap and streak on Decks. It counts answers
+  from this computer by local date in each Anki profile, starting when enabled.
+- `study_bunny` adds a bunny and progress toward 25 daily answers on Decks.
+- `check_updates` allows daily GitHub release checks for file installations.
+  Choose **Tools > Check for Lofi Town Updates...** to check manually.
+- `session_hud` turns on the optional reviewer strip and session recaps.
+
+The optional reviewer strip shows reviewer answer events and Anki's rendered
 New, Learn, and Review counts. It never queries or writes the collection. The
 review goal is a local answer-event count, not a claim about unique cards or
 mastery. It can be changed from the reviewer without changing the saved default.
-Card-count goals are the default experience. Timers, focus blocks, and timed
+Timers, focus blocks, and timed
 breaks are optional. They are non-modal and never reveal, answer, or reschedule
 cards. Lofi Town break prompts reveal the existing authenticated dock and can be
 disabled.

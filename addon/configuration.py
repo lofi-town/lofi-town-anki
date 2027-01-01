@@ -5,7 +5,7 @@ from copy import deepcopy
 from typing import Any
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "config_version": 5,
+    "config_version": 6,
     "enabled": True,
     "palette": "tangerine",
     "color_mode": "light",
@@ -16,9 +16,13 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "corner_radius": 14,
     "motion": "system",
     "texture": False,
-    "review_backdrop": False,
+    "review_backdrop": True,
+    "village_opacity": 22,
+    "study_activity": True,
+    "study_bunny": False,
+    "check_updates": True,
     "native_window": True,
-    "session_hud": True,
+    "session_hud": False,
     "focus_minutes": 0,
     "break_minutes": 0,
     "session_target_answers": 0,
@@ -108,6 +112,7 @@ _ENUM_FIELDS = {
     "hud_position": frozenset({"top", "bottom"}),
 }
 _INTEGER_BOUNDS = {
+    "village_opacity": (5, 35),
     "corner_radius": (8, 24),
     "focus_minutes": (0, 180),
     "break_minutes": (0, 60),
@@ -118,6 +123,9 @@ _BOOLEAN_FIELDS = (
     "custom_accent_enabled",
     "texture",
     "review_backdrop",
+    "study_activity",
+    "study_bunny",
+    "check_updates",
     "native_window",
     "session_hud",
     "hud_show_answers",
@@ -181,6 +189,16 @@ def _migrate_config(raw: dict[str, Any]) -> dict[str, Any]:
             break_minutes=DEFAULT_CONFIG["break_minutes"],
             hud_show_timer=DEFAULT_CONFIG["hud_show_timer"],
         )
+    if isinstance(version, int) and version < 6:
+        # Earlier versions saved defaults alongside user choices.
+        migrated["review_backdrop"] = True
+        if all(
+            migrated.get(key, default) == default
+            for key, default in DEFAULT_CONFIG.items()
+            if key.startswith(("hud_", "focus_", "break_", "session_target_"))
+            or key in {"review_focus_mode", "show_rating_shortcuts", "lofi_town_breaks"}
+        ):
+            migrated["session_hud"] = False
     if isinstance(version, int) and not isinstance(version, bool) and version >= 3:
         return migrated
 

@@ -1,0 +1,15 @@
+/* Keep the card's own background, fonts, colors and stacking order. */
+body:has(> #lofi-village) {
+    isolation: isolate;
+}
+
+#lofi-village {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("../resources/town-square.webp") center 42% / cover no-repeat;
+    background-size: round(up, max(100vw, 100vh * 740 / 520), 740px) auto;
+    image-rendering: pixelated;
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 45%), black 70%);
+}

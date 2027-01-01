@@ -522,25 +522,6 @@
     width: 1px;
 }
 
-/* Optional review backdrop, never styles descendants inside #qa. */
-:root.lofi-town-theme[data-lofi-view="reviewer"][data-lofi-review-backdrop="on"] body {
-    box-sizing: border-box;
-    margin: 0;
-    padding: clamp(18px, 4vw, 44px);
-}
-
-:root.lofi-town-theme[data-lofi-view="reviewer"][data-lofi-review-backdrop="on"] #qa {
-    border: 1px solid var(--lofi-border);
-    border-radius: var(--lofi-radius);
-    box-shadow: var(--lofi-soft-shadow);
-    box-sizing: border-box;
-    background: var(--lofi-card);
-    margin-inline: auto;
-    max-width: 980px;
-    min-height: calc(100vh - clamp(36px, 8vw, 88px));
-    padding: clamp(22px, 5vw, 54px);
-}
-
 @keyframes lofi-town-rise {
     from {
         opacity: 0;

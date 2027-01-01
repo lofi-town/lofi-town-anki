@@ -171,6 +171,7 @@ def _bridge_javascript() -> str:
   const bridge = Object.freeze({{
     apiVersion: {BRIDGE_API_VERSION},
     isAnkiApp: true,
+    supportsUpdateChecks: true,
     getOAuthCallbackUrl: async () =>
       (await requireSuccess('getOAuthCallbackUrl')).value,
     beginOAuth: url => call('beginOAuth', [url]),

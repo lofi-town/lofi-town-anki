@@ -84,8 +84,8 @@ class StudyCompanionSettings(QWidget):
 
         layout.addWidget(self._section_label("Study flow"))
         self._session_row, self.session_hud = self._toggle_setting(
-            "Study companion",
-            "Show review goals and optional session facts.",
+            "Reviewer strip",
+            "Show goals, timers and session recaps while you study.",
         )
         self.session_target_answers = QSpinBox(self)
         self.session_target_answers.setRange(0, 5_000)

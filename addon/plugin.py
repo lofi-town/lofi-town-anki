@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -10,6 +11,7 @@ from aqt.qt import QAction, Qt, QTimer
 from aqt.theme import theme_manager
 from aqt.webview import AnkiWebView, WebContent
 
+from .activity import PROFILE_KEY, daily_answers, record_answer
 from .compatibility import classify_context, is_trusted_lofi_command
 from .configuration import normalize_config
 from .constants import ADDON_NAME
@@ -18,6 +20,7 @@ from .native_style import apply_native_style
 from .review_session import ReviewSessionConfig, ReviewSessionController
 from .settings_dialog import ThemeSettingsDialog
 from .state import DockState, normalize_state
+from .update_dialog import UpdateChecker
 from .web_assets import (
     build_bootstrap,
     build_dynamic_bootstrap,
@@ -34,7 +37,8 @@ class AddonController:
         self._package = mw.addonManager.addonFromModule(__name__)
         mw.addonManager.setWebExports(
             __name__,
-            r"(web/.*\.(css|js)|resources/fonts/.*\.woff2)",
+            r"(web/.*\.(css|js)|resources/fonts/.*\.woff2|"
+            r"resources/town-square\.webp|resources/animations/cozy-bunny\.gif)",
         )
         mw.addonManager.setConfigAction(__name__, self.open_theme_settings)
 
@@ -50,6 +54,7 @@ class AddonController:
         self.appearance_action.setToolTip("Customize the Lofi Town study room")
         self.appearance_action.triggered.connect(self.open_theme_settings)
         mw.form.menuTools.addAction(self.appearance_action)
+        self._updates = UpdateChecker(self._package)
 
     def start(self) -> None:
         gui_hooks.profile_did_open.append(self.on_profile_open)
@@ -62,6 +67,7 @@ class AddonController:
         gui_hooks.reviewer_did_answer_card.append(self.on_reviewer_did_answer_card)
         gui_hooks.reviewer_will_end.append(self.on_reviewer_will_end)
         gui_hooks.theme_did_change.append(self.apply_native_style)
+        gui_hooks.deck_browser_did_render.append(self._updates.on_decks)
 
     def on_profile_open(self) -> None:
         if self.dock is not None:
@@ -128,6 +134,9 @@ class AddonController:
             save=self._write_theme_config,
         )
         if dialog.exec():
+            if dialog.clear_activity and mw.pm.profile is not None:
+                mw.pm.profile.pop(PROFILE_KEY, None)
+                mw.pm.save()
             mw.reset()
 
     def on_webview_will_set_content(
@@ -140,10 +149,33 @@ class AddonController:
         view = classify_context(context)
         if view is None:
             return
-        if view == "reviewer" and not self._theme_config["review_backdrop"]:
+        if view == "reviewer":
+            if self._theme_config["review_backdrop"] and not self._theme_config[
+                "low_resource"
+            ]:
+                opacity = self._theme_config["village_opacity"] / 100
+                web_content.css.append(f"/_addons/{self._package}/web/village.css")
+                web_content.body += (
+                    '<div id="lofi-village" aria-hidden="true" '
+                    f'style="opacity:{opacity}"></div>'
+                )
             return
         web_content.css.append(f"/_addons/{self._package}/web/cozy.css")
         web_content.head += build_bootstrap(self._theme_config, view)
+        if view == "deck-browser" and self._theme_config["study_activity"]:
+            counts = json.dumps(daily_answers(mw.pm.profile or {}))
+            web_content.css.append(f"/_addons/{self._package}/web/activity.css")
+            web_content.js.append(f"/_addons/{self._package}/web/activity.js")
+            if self._theme_config["study_bunny"]:
+                web_content.body += (
+                    '<div id="lofi-bunny"><div class="bunny" aria-hidden="true"></div>'
+                    '<span></span><progress max="25" aria-label="Daily bunny goal, '
+                    '25 answers"></progress><small></small></div>'
+                )
+            web_content.body += (
+                f"<section id=\"lofi-activity\" data-counts='{counts}' "
+                'aria-label="Study activity"></section>'
+            )
         summary = self._review_session.peek_summary()
         if view in {"deck-browser", "overview"} and summary:
             web_content.css.append(
@@ -199,6 +231,12 @@ class AddonController:
         _card: Any,
         _ease: int,
     ) -> None:
+        if (
+            self._theme_config["enabled"]
+            and self._theme_config["study_activity"]
+            and mw.pm.profile is not None
+        ):
+            record_answer(mw.pm.profile, date.today())
         if self._review_session.record_answer(self._review_session_config()):
             self._update_session_web(reviewer)
 

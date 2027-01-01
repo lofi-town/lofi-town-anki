@@ -1,0 +1,134 @@
+#lofi-activity {
+    background: var(--lofi-card);
+    color: var(--lofi-text);
+    border: 1px solid var(--lofi-border);
+    border-radius: var(--lofi-radius);
+    box-shadow: var(--lofi-card-shadow);
+    box-sizing: border-box;
+    width: min(100%, 940px);
+    margin: 22px auto 0;
+    padding: clamp(12px, 2.5vw, 26px);
+    font-size: .875rem;
+    container-type: inline-size;
+    text-align: left;
+    direction: ltr;
+}
+
+#lofi-activity :is(header, .scales, .period, footer, .legend) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#lofi-activity h2 {
+    font: 800 1.22rem var(--lofi-font);
+    margin: 0;
+}
+#lofi-activity .streak {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: var(--lofi-accent-soft);
+    color: var(--lofi-text);
+}
+#lofi-activity .scales {
+    background: var(--lofi-raised);
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+    margin-left: auto;
+}
+#lofi-activity button {
+    appearance: none;
+    box-shadow: none;
+    min-width: 0;
+    min-height: 0;
+    padding: 5px 12px;
+    margin: 0;
+    color: var(--lofi-text-soft);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    font: 700 .875rem var(--lofi-font);
+    cursor: pointer;
+}
+#lofi-activity button:disabled { opacity: .35; cursor: default; }
+#lofi-activity button[aria-pressed="true"] {
+    color: var(--lofi-text);
+    background: var(--lofi-card);
+    box-shadow: var(--lofi-card-shadow);
+}
+#lofi-activity .period { margin-block: 14px; gap: 4px; }
+#lofi-activity :is(.prev, .next) {
+    background: var(--lofi-raised);
+    font-size: 1.25rem;
+    line-height: 18px;
+    width: 28px;
+    padding-inline: 0;
+}
+#lofi-activity .range { padding-inline: 5px; }
+#lofi-activity .total, #lofi-activity .legend { margin-left: auto; }
+#lofi-activity :is(.total, footer, .calendar span) { color: var(--lofi-text-soft); }
+#lofi-activity button:not(.day):enabled:hover { background: var(--lofi-accent-soft); }
+#lofi-activity .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    text-align: center;
+}
+#lofi-activity[data-scale="year"] .calendar {
+    grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+    gap: .46cqw;
+    text-align: left;
+}
+#lofi-activity .calendar span {
+    font-size: .78rem;
+    margin-bottom: 4px;
+    align-self: end;
+}
+#lofi-activity .day, #lofi-activity .legend i {
+    background: color-mix(in srgb, var(--lofi-text) 10%, var(--lofi-card));
+    padding: 7px 0;
+    border-radius: 8px;
+}
+#lofi-activity[data-scale="year"] .day, #lofi-activity .legend i {
+    border-radius: 50%;
+    aspect-ratio: 1;
+    width: 100%;
+    padding: 0;
+    height: auto;
+}
+#lofi-activity .legend { gap: 4px; font-size: .8rem; }
+#lofi-activity .legend i { width: 11px; }
+#lofi-activity :is(.day, .legend i)[data-level="1"] { background: #c3e6a4; color: #173c25; }
+#lofi-activity :is(.day, .legend i)[data-level="2"] { background: #85cf81; color: #173c25; }
+#lofi-activity :is(.day, .legend i)[data-level="3"] { background: #439953; color: #081d0b; }
+#lofi-activity :is(.day, .legend i)[data-level="4"] { background: #226742; color: white; }
+#lofi-activity .day[aria-current] { outline: 2px solid var(--lofi-accent); }
+#lofi-activity .day:is(:enabled:hover, :focus-visible) { outline: 2px solid var(--lofi-text); }
+#lofi-activity footer { margin-top: 14px; }
+#lofi-bunny {
+    margin: 16px auto 0;
+    font-size: .9rem;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    color: var(--lofi-text-soft);
+}
+#lofi-bunny .bunny {
+    background: url("../resources/animations/cozy-bunny.gif") center / contain no-repeat;
+    width: 105px;
+    height: 124px;
+    image-rendering: pixelated;
+}
+#lofi-bunny progress { accent-color: var(--lofi-positive); width: 140px; }
+[data-lofi-motion="reduced"] #lofi-bunny .bunny,
+[data-lofi-low-resource="on"] #lofi-bunny .bunny { display: none; }
+@media (prefers-reduced-motion: reduce) {
+    [data-lofi-motion="system"] #lofi-bunny .bunny { display: none; }
+}
+@container (max-width: 485px) {
+    #lofi-activity .scales { margin: 2px 0 0; }
+    #lofi-activity header { justify-content: space-between; }
+    #lofi-activity[data-scale="year"] .calendar span:nth-of-type(even) { visibility: hidden; }
+    #lofi-activity .total { font-size: .8rem; }
+}

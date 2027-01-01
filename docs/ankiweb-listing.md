@@ -13,11 +13,14 @@
 
 Keep the live Lofi Town beside your flashcards in a resizable Anki panel.
 
-![The live Lofi Town panel inside Anki](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.3.1/docs/images/lofi-town-panel.jpeg)
+![The live Lofi Town panel inside Anki](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.0/docs/images/lofi-town-panel.jpeg)
 
 ### Included
 
 - Dock Lofi Town on either side of Anki or pop it into a floating window.
+- Review with a faint village background and adjust its opacity.
+- See your daily streak and answer heatmap on Decks. Add an optional bunny
+  companion that cheers you on for your first 25 answers each day.
 - Set or change a review goal from the reviewer, then follow a live countdown
   and non-modal completion state.
 - Optionally use custom focus and break lengths with pause, skip, and restart
@@ -30,13 +33,13 @@ Keep the live Lofi Town beside your flashcards in a resizable Anki panel.
   reduced motion, and low-resource mode.
 - Sign in with Google or Discord through the system browser.
 
-![Lofi Town appearance and study settings](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.3.1/docs/images/settings.jpeg)
+![Lofi Town appearance and study settings](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.0/docs/images/settings.jpeg)
 
 ### Collection safety
 
-The add-on does not read, upload, edit, or reschedule decks, card content,
-answers, review history, or other collection data. It does not modify card
-templates or AnkiHub content.
+The calendar counts answers in this profile on this computer from the day
+you enable it. It stores only daily totals locally. The add-on does not query
+or change your collection, edit card templates or send study data anywhere.
 
 The panel loads the Lofi Town web service. See the
 [add-on privacy details](https://github.com/lofi-town/lofi-town-anki/blob/main/PRIVACY.md)
@@ -51,6 +54,7 @@ and [Lofi Town privacy policy](https://www.lofi.town/privacy-policy).
 AnkiMobile and AnkiDroid do not load desktop add-ons.
 
 Restart Anki after installation, then choose **Tools > Lofi Town**.
+For AnkiWeb updates, choose **Tools > Add-ons > Check for Updates**.
 
 [Source and installation guide](https://github.com/lofi-town/lofi-town-anki) ·
 [Report a bug](https://github.com/lofi-town/lofi-town-anki/issues/new/choose)

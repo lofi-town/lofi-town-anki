@@ -1,9 +1,8 @@
 # Lofi Town for Anki
 
 The official Lofi Town companion add-on keeps the live town beside your
-flashcards in a resizable Anki panel. It also adds an optional cozy Anki theme,
-card-count goals, optional focus and break controls, review-session facts, and
-Lofi Town break handoffs.
+flashcards in a resizable Anki panel. A faint village scene sits behind your cards.
+On Decks, a calendar shows how often you study and your current streak.
 
 [Download the latest release](https://github.com/lofi-town/lofi-town-anki/releases/latest/download/lofi-town.ankiaddon)
 or [view all releases](https://github.com/lofi-town/lofi-town-anki/releases).
@@ -69,9 +68,8 @@ Get-FileHash .\lofi-town.ankiaddon -Algorithm SHA256
 - Drag the panel edge to resize it or drag it between the left and right sides.
 - Use the title-bar pop-out button to move Lofi Town into its own window or
   dock it back into Anki.
-- Choose **Tools > Lofi Town Settings...** to adjust the theme, review goal,
-  optional timer and breaks, reviewer strip, motion, spacing, and low-resource
-  mode.
+- Choose **Tools > Lofi Town Settings...** to adjust the village opacity, turn
+  on the bunny companion, or bring back the reviewer strip.
 - Google and Discord sign-in open in the system browser and return to Anki.
   Keep Anki running until sign-in finishes.
 
@@ -84,9 +82,18 @@ See [PRIVACY.md](PRIVACY.md) and the
 
 ## Update
 
-Download the newest `lofi-town.ankiaddon` and repeat the installation steps.
-Anki replaces the add-on code while preserving its local settings and
-`user_files` data. Restart Anki after every update.
+**If you have 1.3.1 or earlier**, [download the update](https://github.com/lofi-town/lofi-town-anki/releases/latest/download/lofi-town.ankiaddon).
+Open the file with Anki Desktop and restart Anki. If the file does not open,
+choose **Tools > Add-ons > Install from file**. Leave the old copy installed so
+Anki keeps your settings and local Lofi Town session.
+
+**From 1.4.0 onward**, GitHub installations check for updates on Decks once a day.
+Choose **Install update** in the popup, then restart Anki. Choose **Later** to
+keep studying. You can also choose **Tools > Check for Lofi Town Updates...**.
+To stop automatic checks, turn off **Check GitHub for updates daily** in settings.
+
+If you installed from AnkiWeb, use **Tools > Add-ons > Check for Updates**.
+Keep using the same installation source to avoid duplicate copies.
 
 ## Remove
 
@@ -106,8 +113,14 @@ Lofi Town account data is managed separately under the
   browsing sessions.
 - Adds customizable light and dark Anki themes with adjustable color, spacing,
   text size, roundness, motion, and texture.
-- Adds card-count goals by default, with a live countdown, quick choices,
-  custom targets, and a non-modal progress bar.
+- Shows an adjustable village background without changing card templates.
+- Shows daily answer counts by year, month or week. Select a day to see its
+  month. Select the date above the calendar to return to today.
+- Counts each day with at least one answer toward your streak. Yesterday's
+  streak stays active until the end of today. Days change at local midnight.
+- Offers a bunny companion with a progress bar for the first 25 answers each day.
+- Offers a reviewer strip with card-count goals, quick choices, a countdown
+  and a progress bar.
 - Keeps timers and custom focus and break lengths available as opt-in controls.
 - Adds answer-key hints and quiet reviewer mode.
 - Lets users independently hide answers, remaining cards, time, or progress,
@@ -117,11 +130,16 @@ Lofi Town account data is managed separately under the
 - Reveals the existing Lofi Town panel after a focus block or completed deck.
 - Leaves card templates and AnkiHub-owned views unchanged.
 
+![Study calendar and optional bunny on Decks with example activity](docs/images/study-activity.png)
+
+The calendar above uses sample counts. Your calendar starts with your first answer.
+
 ## Privacy and safety
 
-The add-on never sends decks, cards, answers, review counts, or collection data
-to Lofi Town. It never scans or writes the Anki collection. Session facts use
-reviewer events and counts that Anki already displays.
+The heatmap counts answers on this computer while study activity is enabled.
+Each answer counts, including repeats. Earlier reviews and reviews on other
+devices are excluded. Daily totals stay in the local Anki profile. The add-on
+does not query or change the collection or send study data to Lofi Town or GitHub.
 
 The panel loads the Lofi Town web service. Its network requests and account
 data are governed by the [Lofi Town privacy policy](https://www.lofi.town/privacy-policy).
@@ -147,7 +165,7 @@ Report security issues privately according to [SECURITY.md](SECURITY.md).
 - **Browser sign-in does not return to Anki:** keep Anki open, retry once, and
   report the provider, operating system, and Anki version if it still fails.
 - **Anki feels slow:** enable **Low-resource mode** in **Lofi Town Settings** and
-  disable texture or the review backdrop.
+  disable the paper texture or village background.
 - **The add-on stopped working after an Anki update:** confirm the Anki version
   is in the supported range and install the latest Lofi Town release.
 

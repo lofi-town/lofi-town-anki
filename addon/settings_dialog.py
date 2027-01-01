@@ -20,6 +20,7 @@ from aqt.qt import (
     QScrollArea,
     QSize,
     QSlider,
+    QSpinBox,
     Qt,
     QVBoxLayout,
     QWidget,
@@ -48,6 +49,7 @@ class ThemeSettingsDialog(QDialog):
         self._palette_buttons: dict[str, QPushButton] = {}
         self._resources_path = Path(__file__).resolve().parent / "resources"
         self._loading_controls = False
+        self.clear_activity = False
 
         self.setObjectName("lofiTownSettings")
         self.setWindowTitle("Lofi Town Settings")
@@ -210,6 +212,35 @@ class ThemeSettingsDialog(QDialog):
         custom_layout.addWidget(self._accent_button)
         layout.addWidget(custom_row)
 
+        layout.addWidget(self._section_label("Decks", content))
+        self._activity = QCheckBox("Study heatmap and daily streak", content)
+        self._bunny = QCheckBox("Bunny companion on Decks", content)
+        layout.addWidget(self._activity)
+        activity_note = QLabel(
+            "Counts answers on this computer from the day you start. "
+            "Earlier reviews and other devices are excluded.",
+            content,
+        )
+        activity_note.setWordWrap(True)
+        activity_note.setObjectName("settingDescription")
+        layout.addWidget(activity_note)
+        layout.addWidget(self._bunny)
+        self._clear_activity = QCheckBox(
+            "Clear this profile's activity on save", content
+        )
+        layout.addWidget(self._clear_activity)
+        layout.addWidget(self._section_label("Review cards", content))
+        self._review_backdrop = QCheckBox("Village background on cards", content)
+        layout.addWidget(self._review_backdrop)
+        self._opacity = QSpinBox(content)
+        self._opacity.setRange(5, 35)
+        self._opacity.setSuffix("%")
+        self._opacity.setAccessibleName("Village opacity")
+        layout.addWidget(self._row_with_control(
+            "Village opacity", "Lower values fade the village.",
+            self._opacity, content,
+        ))
+
         self._study_settings = StudyCompanionSettings(content)
         layout.addWidget(self._study_settings)
 
@@ -280,15 +311,13 @@ class ThemeSettingsDialog(QDialog):
         layout.addWidget(self._section_label("Details", content))
         self._texture = QCheckBox("Paper texture", content)
         self._native_window = QCheckBox("Theme native window", content)
-        self._review_backdrop = QCheckBox("Review backdrop", content)
         self._low_resource = QCheckBox("Low-resource mode", content)
-        self._review_backdrop.setToolTip(
-            "Styles only the area around the card."
-        )
+        self._low_resource.setToolTip("Hide the village, textures and animations.")
         layout.addWidget(self._texture)
         layout.addWidget(self._native_window)
-        layout.addWidget(self._review_backdrop)
         layout.addWidget(self._low_resource)
+        self._check_updates = QCheckBox("Check GitHub for updates daily", content)
+        layout.addWidget(self._check_updates)
         layout.addStretch(1)
 
         scroll.setWidget(content)
@@ -366,6 +395,7 @@ class ThemeSettingsDialog(QDialog):
         self._custom_accent_enabled.toggled.connect(self._on_control_change)
         self._accent_button.clicked.connect(self._choose_accent)
         self._study_settings.changed.connect(self._on_control_change)
+        self._opacity.valueChanged.connect(self._on_control_change)
         for combo in (self._color_mode, self._density, self._motion):
             combo.currentIndexChanged.connect(self._on_control_change)
         for slider in (self._font_scale, self._corner_radius):
@@ -374,6 +404,10 @@ class ThemeSettingsDialog(QDialog):
             self._texture,
             self._native_window,
             self._review_backdrop,
+            self._activity,
+            self._clear_activity,
+            self._bunny,
+            self._check_updates,
             self._low_resource,
         ):
             checkbox.toggled.connect(self._on_control_change)
@@ -393,6 +427,11 @@ class ThemeSettingsDialog(QDialog):
             self._texture.setChecked(config["texture"])
             self._native_window.setChecked(config["native_window"])
             self._review_backdrop.setChecked(config["review_backdrop"])
+            self._opacity.setValue(config["village_opacity"])
+            self._activity.setChecked(config["study_activity"])
+            self._clear_activity.setChecked(False)
+            self._bunny.setChecked(config["study_bunny"])
+            self._check_updates.setChecked(config["check_updates"])
             self._low_resource.setChecked(config["low_resource"])
         finally:
             self._loading_controls = False
@@ -437,6 +476,10 @@ class ThemeSettingsDialog(QDialog):
             texture=self._texture.isChecked(),
             native_window=self._native_window.isChecked(),
             review_backdrop=self._review_backdrop.isChecked(),
+            village_opacity=self._opacity.value(),
+            study_activity=self._activity.isChecked(),
+            study_bunny=self._bunny.isChecked(),
+            check_updates=self._check_updates.isChecked(),
             low_resource=self._low_resource.isChecked(),
         )
         self._draft.update(self._study_settings.values().to_config())
@@ -450,6 +493,7 @@ class ThemeSettingsDialog(QDialog):
 
     def _save_and_close(self) -> None:
         self._on_control_change()
+        self.clear_activity = self._clear_activity.isChecked()
         self._save(self._draft)
         self.accept()
 
@@ -504,8 +548,14 @@ class ThemeSettingsDialog(QDialog):
         else:
             self._preview_session_time.setText("elapsed time")
         self._study_settings.set_available(enabled)
+        self._activity.setEnabled(enabled)
+        self._bunny.setEnabled(enabled and self._activity.isChecked())
+        self._review_backdrop.setEnabled(enabled and not self._draft["low_resource"])
+        self._opacity.setEnabled(
+            self._review_backdrop.isEnabled() and self._review_backdrop.isChecked()
+        )
         self._texture.setEnabled(enabled and not self._draft["low_resource"])
-        dirty = self._draft != self._saved
+        dirty = self._draft != self._saved or self._clear_activity.isChecked()
         self._footer_status.setText(
             "Unsaved changes" if dirty else "No unsaved changes"
         )

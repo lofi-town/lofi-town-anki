@@ -67,7 +67,7 @@ def test_legacy_default_migrates_to_game_palette_in_light_mode() -> None:
         }
     )
 
-    assert config["config_version"] == 5
+    assert config["config_version"] == 6
     assert config["palette"] == "tangerine"
     assert config["color_mode"] == "light"
     assert config["custom_accent"] == "#F2762E"
@@ -147,7 +147,7 @@ def test_v3_config_preserves_existing_focus_choice() -> None:
         }
     )
 
-    assert config["config_version"] == 5
+    assert config["config_version"] == 6
     assert config["focus_minutes"] == 50
     assert config["break_minutes"] == 0
     assert config["session_target_answers"] == 0
@@ -165,7 +165,7 @@ def test_v4_timer_defaults_migrate_to_card_goals() -> None:
         }
     )
 
-    assert config["config_version"] == 5
+    assert config["config_version"] == 6
     assert config["focus_minutes"] == 0
     assert config["break_minutes"] == 0
     assert config["hud_show_timer"] is False

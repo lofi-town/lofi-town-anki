@@ -8,8 +8,12 @@ body:has(> #lofi-village) {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: url("../resources/town-square.webp") center 42% / cover no-repeat;
-    background-size: round(up, max(100vw, 100vh * 740 / 520), 740px) auto;
+    background: center 42% / cover no-repeat;
+    background-size: round(up, max(100vw, 100vh * 800 / 450), 800px) auto;
     image-rendering: pixelated;
     mask-image: linear-gradient(to bottom, rgb(0 0 0 / 45%), black 70%);
+}
+
+#lofi-village[data-scene="town-square"] {
+    background-size: round(up, max(100vw, 100vh * 740 / 520), 740px) auto;
 }

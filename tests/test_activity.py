@@ -47,7 +47,8 @@ def test_new_and_upgraded_defaults_show_activity_and_village_without_strip() -> 
         assert theme["review_backdrop"] and theme["study_activity"]
         assert not theme["session_hud"] and not theme["study_bunny"]
         assert theme["check_updates"]
-        assert theme["village_opacity"] == 22
+        assert theme["village_opacity"] == 35
+        assert theme["review_scene"] == "town-square"
 
 
 def test_custom_strip_and_new_opt_outs_survive_migration() -> None:
@@ -65,4 +66,4 @@ def test_custom_strip_and_new_opt_outs_survive_migration() -> None:
     assert saved["session_hud"]
     assert not saved["study_activity"] and not saved["review_backdrop"]
     assert not saved["check_updates"]
-    assert saved["village_opacity"] == 35
+    assert saved["village_opacity"] == 100

@@ -1,7 +1,7 @@
 # Lofi Town for Anki
 
 The official Lofi Town companion add-on keeps the live town beside your
-flashcards in a resizable Anki panel. A faint village scene sits behind your cards.
+flashcards in a resizable Anki panel. Choose from six scenes for your flashcard background.
 On Decks, a calendar shows how often you study and your current streak.
 
 [Download the latest release](https://github.com/lofi-town/lofi-town-anki/releases/latest/download/lofi-town.ankiaddon)
@@ -10,7 +10,7 @@ or [view all releases](https://github.com/lofi-town/lofi-town-anki/releases).
 <table>
   <tr>
     <td><img src="docs/images/lofi-town-panel.jpeg" alt="The live Lofi Town panel inside Anki" width="320"></td>
-    <td><img src="docs/images/settings.png" alt="Lofi Town study settings and Check for updates button" width="640"></td>
+    <td><img src="docs/images/settings.png" alt="Six scenes with a flashcard preview and opacity slider" width="640"></td>
   </tr>
   <tr>
     <td align="center">Live town panel</td>
@@ -68,7 +68,7 @@ Get-FileHash .\lofi-town.ankiaddon -Algorithm SHA256
 - Drag the panel edge to resize it or drag it between the left and right sides.
 - Use the title-bar pop-out button to move Lofi Town into its own window or
   dock it back into Anki.
-- Choose **Tools > Lofi Town Settings...** to adjust the village opacity, turn
+- Choose **Tools > Lofi Town Settings...** to change your card background, turn
   on the bunny companion, or bring back the reviewer strip.
 - Google and Discord sign-in open in the system browser and return to Anki.
   Keep Anki running until sign-in finishes.
@@ -80,6 +80,17 @@ quitting Anki, the town waits to load until you open it again.
 The embedded Lofi Town service uses its own account, cookie, and service data.
 See [PRIVACY.md](PRIVACY.md) and the
 [Lofi Town privacy policy](https://www.lofi.town/privacy-policy).
+
+## Change your flashcard background
+
+1. Open **Tools > Lofi Town Settings...**.
+2. Under **Flashcard background**, select a scene. The preview uses a sample card.
+3. Drag **Opacity** or enter a percentage. Select **Show Answer** to preview the other side.
+4. Select **Save** to apply the scene to both sides of your cards.
+
+Town Square starts at 35%. Turn off **Show scene on cards** to hide the
+background and keep your settings. Low-resource mode also hides scenes.
+All six scenes work offline.
 
 ## Update
 
@@ -119,7 +130,8 @@ Lofi Town account data is managed separately under the
   browsing sessions.
 - Adds customizable light and dark Anki themes with adjustable color, spacing,
   text size, roundness, motion, and texture.
-- Shows an adjustable village background without changing card templates.
+- Offers Town Square, Fishing Pier, Evernight Peak, The Arctic, Vivid Swamp
+  and Volcanic Island without changing card templates.
 - Shows daily answer counts by year, month or week. Select a day to see its
   month. Select the date above the calendar to return to today.
 - Counts each day with at least one answer toward your streak. Yesterday's
@@ -171,7 +183,7 @@ Report security issues privately according to [SECURITY.md](SECURITY.md).
 - **Browser sign-in does not return to Anki:** keep Anki open, retry once, and
   report the provider, operating system, and Anki version if it still fails.
 - **Anki feels slow:** enable **Low-resource mode** in **Lofi Town Settings** and
-  disable the paper texture or village background.
+  disable the paper texture or flashcard background.
 - **The add-on stopped working after an Anki update:** confirm the Anki version
   is in the supported range and install the latest Lofi Town release.
 

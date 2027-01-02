@@ -11,6 +11,11 @@ AGPL:
 - `addon/resources/lofitownicon.png`
 - `addon/resources/animations/cozy-bunny.gif`
 - `addon/resources/town-square.webp`
+- `addon/resources/fishing-pier.webp`
+- `addon/resources/evernight-peak.webp`
+- `addon/resources/arctic.webp`
+- `addon/resources/vivid-swamp.webp`
+- `addon/resources/volcanic-island.webp`
 
 Permission is granted to copy and redistribute those files, unmodified, as
 part of an unmodified official Lofi Town for Anki release. Modified

@@ -13,7 +13,7 @@ from aqt.webview import AnkiWebView, WebContent
 
 from .activity import PROFILE_KEY, daily_answers, record_answer
 from .compatibility import classify_context, is_trusted_lofi_command
-from .configuration import normalize_config
+from .configuration import REVIEW_SCENES, normalize_config
 from .constants import ADDON_NAME
 from .dock import LofiTownDock
 from .native_style import apply_native_style
@@ -25,6 +25,7 @@ from .web_assets import (
     build_bootstrap,
     build_dynamic_bootstrap,
     build_recap_bootstrap,
+    build_scene_script,
     build_session_bootstrap,
 )
 
@@ -38,7 +39,8 @@ class AddonController:
         mw.addonManager.setWebExports(
             __name__,
             r"(web/.*\.(css|js)|resources/fonts/.*\.woff2|"
-            r"resources/town-square\.webp|resources/animations/cozy-bunny\.gif)",
+            rf"resources/({'|'.join(REVIEW_SCENES)})\.webp|"
+            r"resources/animations/cozy-bunny\.gif)",
         )
         mw.addonManager.setConfigAction(__name__, self.open_theme_settings)
 
@@ -129,6 +131,7 @@ class AddonController:
 
     def open_theme_settings(self, *_args: Any) -> None:
         self._theme_config = self._read_theme_config()
+        previous = self._theme_config
         dialog = ThemeSettingsDialog(
             parent=mw,
             config=self._theme_config,
@@ -142,7 +145,22 @@ class AddonController:
             if dialog.clear_activity and mw.pm.profile is not None:
                 mw.pm.profile.pop(PROFILE_KEY, None)
                 mw.pm.save()
-            mw.reset()
+            in_review = (
+                mw.state == "review" and classify_context(mw.reviewer) == "reviewer"
+            )
+            if in_review:
+                script = build_scene_script(self._theme_config, self._package)
+                mw.web.eval(
+                    script or 'document.getElementById("lofi-village")?.remove()'
+                )
+            # A full reset would flip an open answer back to the question.
+            scene_keys = {"review_scene", "village_opacity", "review_backdrop"}
+            if not in_review or any(
+                previous[key] != value
+                for key, value in self._theme_config.items()
+                if key not in scene_keys
+            ):
+                mw.reset()
         dialog.deleteLater()
 
     def on_webview_will_set_content(
@@ -156,15 +174,8 @@ class AddonController:
         if view is None:
             return
         if view == "reviewer":
-            if self._theme_config["review_backdrop"] and not self._theme_config[
-                "low_resource"
-            ]:
-                opacity = self._theme_config["village_opacity"] / 100
-                web_content.css.append(f"/_addons/{self._package}/web/village.css")
-                web_content.body += (
-                    '<div id="lofi-village" aria-hidden="true" '
-                    f'style="opacity:{opacity}"></div>'
-                )
+            if script := build_scene_script(self._theme_config, self._package):
+                web_content.body += f"<script>{script}</script>"
             return
         web_content.css.append(f"/_addons/{self._package}/web/cozy.css")
         web_content.head += build_bootstrap(self._theme_config, view)

@@ -4,8 +4,17 @@ import re
 from copy import deepcopy
 from typing import Any
 
+REVIEW_SCENES = {
+    "town-square": "Town Square",
+    "fishing-pier": "Fishing Pier",
+    "evernight-peak": "Evernight Peak",
+    "arctic": "The Arctic",
+    "vivid-swamp": "Vivid Swamp",
+    "volcanic-island": "Volcanic Island",
+}
+
 DEFAULT_CONFIG: dict[str, Any] = {
-    "config_version": 6,
+    "config_version": 7,
     "enabled": True,
     "palette": "tangerine",
     "color_mode": "light",
@@ -17,7 +26,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "motion": "system",
     "texture": False,
     "review_backdrop": True,
-    "village_opacity": 22,
+    "review_scene": "town-square",
+    "village_opacity": 35,
     "study_activity": True,
     "study_bunny": False,
     "check_updates": True,
@@ -105,6 +115,7 @@ _LEGACY_PALETTES = {
 _HEX_COLOR = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 _ENUM_FIELDS = {
+    "review_scene": frozenset(REVIEW_SCENES),
     "palette": frozenset(PALETTES),
     "color_mode": frozenset({"follow_anki", "light", "dark"}),
     "density": frozenset({"cozy", "compact"}),
@@ -112,7 +123,7 @@ _ENUM_FIELDS = {
     "hud_position": frozenset({"top", "bottom"}),
 }
 _INTEGER_BOUNDS = {
-    "village_opacity": (5, 35),
+    "village_opacity": (0, 100),
     "corner_radius": (8, 24),
     "focus_minutes": (0, 180),
     "break_minutes": (0, 60),
@@ -176,6 +187,9 @@ def normalize_config(raw: Any) -> dict[str, Any]:
 def _migrate_config(raw: dict[str, Any]) -> dict[str, Any]:
     migrated = dict(raw)
     version = raw.get("config_version")
+    # Version 6 saved the old default even if the user never opened Settings.
+    if version == 6 and raw.get("village_opacity") == 22:
+        migrated["village_opacity"] = DEFAULT_CONFIG["village_opacity"]
     if version == 4 and all(
         raw.get(key, value) == value
         for key, value in (

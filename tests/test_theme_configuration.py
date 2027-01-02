@@ -36,6 +36,19 @@ def test_invalid_values_fall_back_and_numbers_are_bounded() -> None:
     assert config["session_target_answers"] == 5_000
 
 
+def test_scene_defaults_migrate_once_and_preserve_other_choices() -> None:
+    previous = {"config_version": 6, "village_opacity": 22, "review_backdrop": False}
+    saved = normalize_config(previous)
+    assert saved["review_scene"] == "town-square"
+    assert not saved["review_backdrop"]
+    assert saved["village_opacity"] == 35
+    assert normalize_config(dict(previous, village_opacity=12))["village_opacity"] == 12
+    for value in (0, 1, 22, 35, 63, 100):
+        saved.update(village_opacity=value, review_scene="fishing-pier")
+        assert normalize_config(saved) == saved
+    assert normalize_config({"village_opacity": -1})["village_opacity"] == 0
+
+
 def test_valid_custom_accent_is_normalized_and_used() -> None:
     config = normalize_config(
         {
@@ -67,7 +80,7 @@ def test_legacy_default_migrates_to_game_palette_in_light_mode() -> None:
         }
     )
 
-    assert config["config_version"] == 6
+    assert config["config_version"] == 7
     assert config["palette"] == "tangerine"
     assert config["color_mode"] == "light"
     assert config["custom_accent"] == "#F2762E"
@@ -147,7 +160,7 @@ def test_v3_config_preserves_existing_focus_choice() -> None:
         }
     )
 
-    assert config["config_version"] == 6
+    assert config["config_version"] == 7
     assert config["focus_minutes"] == 50
     assert config["break_minutes"] == 0
     assert config["session_target_answers"] == 0
@@ -165,7 +178,7 @@ def test_v4_timer_defaults_migrate_to_card_goals() -> None:
         }
     )
 
-    assert config["config_version"] == 6
+    assert config["config_version"] == 7
     assert config["focus_minutes"] == 0
     assert config["break_minutes"] == 0
     assert config["hud_show_timer"] is False

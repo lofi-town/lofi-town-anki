@@ -8,6 +8,7 @@ from addon.web_assets import (
     build_bootstrap,
     build_dynamic_bootstrap,
     build_recap_bootstrap,
+    build_scene_script,
     build_session_bootstrap,
 )
 
@@ -18,6 +19,26 @@ SESSION_JS = (ROOT / "addon" / "web" / "review_session.js").read_text(
 RECAP_JS = (ROOT / "addon" / "web" / "session_recap.js").read_text(
     encoding="utf-8"
 )
+
+
+def test_scene_uses_a_single_bundled_image_and_honors_visibility() -> None:
+    config = dict(DEFAULT_CONFIG, review_scene="arctic", village_opacity=55)
+    script = build_scene_script(config, "lofi")
+    assert "/_addons/lofi/resources/arctic.webp" in script
+    assert script.count(".webp") == 1
+    assert "layer.style.opacity = 0.55" in script
+    for key, value in (
+        ("low_resource", True),
+        ("review_backdrop", False),
+        ("enabled", False),
+        ("village_opacity", 0),
+    ):
+        assert not build_scene_script({**config, key: value}, "lofi")
+    for invalid in ("../other", "https://example.org/x", "</script>", {}):
+        config["review_scene"] = invalid
+        assert build_scene_script(config, "lofi") == build_scene_script(
+            dict(config, review_scene="town-square"), "lofi"
+        )
 
 
 def test_bootstrap_scopes_the_view_and_both_color_modes() -> None:

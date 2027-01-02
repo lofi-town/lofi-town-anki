@@ -15,11 +15,15 @@ from aqt.qt import (
     QDialog,
     QFont,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
+    QIcon,
     QLabel,
+    QPixmap,
     QPushButton,
     QScrollArea,
     QSize,
+    QSizePolicy,
     QSlider,
     QSpinBox,
     Qt,
@@ -28,7 +32,14 @@ from aqt.qt import (
     QWidget,
 )
 
-from .configuration import DEFAULT_CONFIG, PALETTES, normalize_config, theme_tokens
+from .card_preview import CardPreview
+from .configuration import (
+    DEFAULT_CONFIG,
+    PALETTES,
+    REVIEW_SCENES,
+    normalize_config,
+    theme_tokens,
+)
 from .fonts import load_cozy_font_family
 from .mascot import CozyBunnyLabel
 from .study_settings import StudyCompanionSettings, StudyCompanionValues
@@ -102,41 +113,29 @@ class ThemeSettingsDialog(QDialog):
         scene_layout.setSpacing(10)
 
         window_header = QHBoxLayout()
-        room = QLabel("Decks", scene)
-        room.setObjectName("sceneTitle")
-        room.setFixedHeight(40)
-        count = QLabel("12 due", scene)
-        count.setObjectName("sceneBadge")
-        count.setFixedHeight(40)
-        window_header.addWidget(room)
+        self._scene_title = QLabel(scene)
+        self._scene_title.setObjectName("sceneTitle")
+        self._scene_badge = QLabel(scene)
+        self._scene_badge.setObjectName("sceneBadge")
+        window_header.addWidget(self._scene_title)
         window_header.addStretch(1)
-        window_header.addWidget(count)
+        window_header.addWidget(self._scene_badge)
         scene_layout.addLayout(window_header)
-
-        for name, counts in (
-            ("Default", "6"),
-            ("Languages", "4"),
-            ("Science", "2"),
-        ):
-            row = QFrame(scene)
-            row.setObjectName("previewDeck")
-            row.setFixedHeight(64)
-            row_layout = QHBoxLayout(row)
-            row_layout.setContentsMargins(13, 10, 13, 10)
-            name_label = QLabel(name, row)
-            name_label.setObjectName("previewDeckName")
-            count_label = QLabel(counts, row)
-            count_label.setObjectName("previewDeckCount")
-            row_layout.addWidget(name_label)
-            row_layout.addStretch(1)
-            row_layout.addWidget(count_label)
-            scene_layout.addWidget(row)
-
-        scene_layout.addStretch(1)
-        study = QPushButton("Start review", scene)
+        self._preview_card = CardPreview(scene)
+        ink = "#FFFFFF" if self._dark_mode else "#161616"
+        self._preview_card.setStyleSheet(
+            f"color:{ink}; background:transparent; font-size:16px;"
+        )
+        scene_layout.addWidget(self._preview_card, 1)
+        study = QPushButton("Show Answer", scene)
         study.setObjectName("previewStudy")
         study.setFixedHeight(48)
-        study.setEnabled(False)
+        study.setCheckable(True)
+        study.setAutoDefault(False)
+        study.toggled.connect(self._preview_card.show_answer)
+        study.toggled.connect(
+            lambda shown: study.setText("Show Question" if shown else "Show Answer")
+        )
         scene_layout.addWidget(study)
 
         self._preview_session = QFrame(scene)
@@ -199,6 +198,8 @@ class ThemeSettingsDialog(QDialog):
         self._enabled.setObjectName("masterToggle")
         layout.addWidget(self._enabled)
 
+        self._add_scene_controls(content, layout)
+
         layout.addWidget(self._section_label("Accent color", content))
         palette_row = QHBoxLayout()
         palette_row.setSpacing(8)
@@ -243,17 +244,6 @@ class ThemeSettingsDialog(QDialog):
             "Clear this profile's activity on save", content
         )
         layout.addWidget(self._clear_activity)
-        layout.addWidget(self._section_label("Review cards", content))
-        self._review_backdrop = QCheckBox("Village background on cards", content)
-        layout.addWidget(self._review_backdrop)
-        self._opacity = QSpinBox(content)
-        self._opacity.setRange(5, 35)
-        self._opacity.setSuffix("%")
-        self._opacity.setAccessibleName("Village opacity")
-        layout.addWidget(self._row_with_control(
-            "Village opacity", "Lower values fade the village.",
-            self._opacity, content,
-        ))
 
         self._study_settings = StudyCompanionSettings(content)
         layout.addWidget(self._study_settings)
@@ -326,7 +316,7 @@ class ThemeSettingsDialog(QDialog):
         self._texture = QCheckBox("Paper texture", content)
         self._native_window = QCheckBox("Theme native window", content)
         self._low_resource = QCheckBox("Low-resource mode", content)
-        self._low_resource.setToolTip("Hide the village, textures and animations.")
+        self._low_resource.setToolTip("Hide card scenes, textures and animations.")
         layout.addWidget(self._texture)
         layout.addWidget(self._native_window)
         layout.addWidget(self._low_resource)
@@ -360,6 +350,46 @@ class ThemeSettingsDialog(QDialog):
         footer_layout.addWidget(self._save_button)
         shell_layout.addWidget(footer)
         return shell
+
+    def _add_scene_controls(self, content: QWidget, layout: QVBoxLayout) -> None:
+        layout.addWidget(self._section_label("Flashcard background", content))
+        self._review_backdrop = QCheckBox("Show scene on cards", content)
+        layout.addWidget(self._review_backdrop)
+        scenes = QGridLayout()
+        scenes.setSpacing(8)
+        self._scene_group = QButtonGroup(self)
+        self._scene_buttons: dict[str, QToolButton] = {}
+        for index, (key, name) in enumerate(REVIEW_SCENES.items()):
+            button = QToolButton(content)
+            button.setObjectName("sceneChoice")
+            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            button.setCheckable(True)
+            button.setText(name)
+            button.setAccessibleName(f"{name} background")
+            image = QPixmap(str(self._resources_path / f"{key}.webp"))
+            button.setIcon(QIcon(image.scaledToWidth(192)))
+            button.setIconSize(QSize(96, 54))
+            self._scene_group.addButton(button)
+            self._scene_buttons[key] = button
+            scenes.addWidget(button, index // 3, index % 3)
+        layout.addLayout(scenes)
+
+        opacity_row = QHBoxLayout()
+        opacity_label = QLabel("Opacity", content)
+        opacity_label.setObjectName("settingTitle")
+        opacity_row.addWidget(opacity_label)
+        self._opacity_slider = QSlider(Qt.Orientation.Horizontal, content)
+        self._opacity = QSpinBox(content)
+        self._opacity.setObjectName("sceneOpacity")
+        self._opacity.setSuffix("%")
+        for control in (self._opacity_slider, self._opacity):
+            control.setRange(0, 100)
+            control.setAccessibleName("Background opacity")
+            opacity_row.addWidget(control)
+        self._opacity_slider.valueChanged.connect(self._opacity.setValue)
+        self._opacity.valueChanged.connect(self._opacity_slider.setValue)
+        layout.addLayout(opacity_row)
 
     def _section_label(self, text: str, parent: QWidget) -> QLabel:
         label = QLabel(text.upper(), parent)
@@ -409,7 +439,8 @@ class ThemeSettingsDialog(QDialog):
         self._custom_accent_enabled.toggled.connect(self._on_control_change)
         self._accent_button.clicked.connect(self._choose_accent)
         self._study_settings.changed.connect(self._on_control_change)
-        self._opacity.valueChanged.connect(self._on_control_change)
+        self._scene_group.buttonClicked.connect(self._on_scene_change)
+        self._opacity.valueChanged.connect(self._on_scene_change)
         for combo in (self._color_mode, self._density, self._motion):
             combo.currentIndexChanged.connect(self._on_control_change)
         for slider in (self._font_scale, self._corner_radius):
@@ -441,6 +472,7 @@ class ThemeSettingsDialog(QDialog):
             self._texture.setChecked(config["texture"])
             self._native_window.setChecked(config["native_window"])
             self._review_backdrop.setChecked(config["review_backdrop"])
+            self._scene_buttons[config["review_scene"]].setChecked(True)
             self._opacity.setValue(config["village_opacity"])
             self._activity.setChecked(config["study_activity"])
             self._clear_activity.setChecked(False)
@@ -467,6 +499,16 @@ class ThemeSettingsDialog(QDialog):
         self._custom_accent_enabled.setChecked(True)
         self._on_control_change()
 
+    def _on_scene_change(self, *_args: Any) -> None:
+        if self._loading_controls:
+            return
+        self._draft["review_scene"] = next(
+            key for key, button in self._scene_buttons.items() if button.isChecked()
+        )
+        self._draft["village_opacity"] = self._opacity.value()
+        self._update_scene()
+        self._update_save_button()
+
     def _on_control_change(self, *_args: Any) -> None:
         if self._loading_controls:
             return
@@ -490,7 +532,6 @@ class ThemeSettingsDialog(QDialog):
             texture=self._texture.isChecked(),
             native_window=self._native_window.isChecked(),
             review_backdrop=self._review_backdrop.isChecked(),
-            village_opacity=self._opacity.value(),
             study_activity=self._activity.isChecked(),
             study_bunny=self._bunny.isChecked(),
             check_updates=self._check_updates.isChecked(),
@@ -565,10 +606,28 @@ class ThemeSettingsDialog(QDialog):
         self._activity.setEnabled(enabled)
         self._bunny.setEnabled(enabled and self._activity.isChecked())
         self._review_backdrop.setEnabled(enabled and not self._draft["low_resource"])
-        self._opacity.setEnabled(
-            self._review_backdrop.isEnabled() and self._review_backdrop.isChecked()
-        )
+        self._update_scene()
         self._texture.setEnabled(enabled and not self._draft["low_resource"])
+        self._update_save_button()
+
+    def _update_scene(self) -> None:
+        active = self._review_backdrop.isEnabled() and self._review_backdrop.isChecked()
+        for button in self._scene_buttons.values():
+            button.setEnabled(active)
+        self._opacity.setEnabled(active)
+        self._opacity_slider.setEnabled(active)
+        key = self._draft["review_scene"]
+        opacity = self._draft["village_opacity"] if active else 0
+        self._scene_title.setText(REVIEW_SCENES[key] if active else "Flashcard")
+        if self._draft["low_resource"]:
+            self._scene_badge.setText("Low-resource mode")
+        else:
+            self._scene_badge.setText(f"{opacity}%" if active else "Background off")
+        self._preview_card.set_scene(
+            self._resources_path / f"{key}.webp", opacity, self._dark_mode
+        )
+
+    def _update_save_button(self) -> None:
         dirty = self._draft != self._saved or self._clear_activity.isChecked()
         self._footer_status.setText(
             "Unsaved changes" if dirty else "No unsaved changes"
@@ -614,18 +673,26 @@ QLabel#sceneBadge {{
     font-weight: 800;
     padding: 4px 8px;
 }}
-QFrame#previewDeck {{
+QToolButton#sceneChoice, QSpinBox#sceneOpacity {{
     background: {tokens["surface"]};
+    color: {tokens["text"]};
     border: 1px solid {tokens["border"]};
-    border-radius: {max(8, radius - 4)}px;
+    border-radius: 10px;
+    padding: 6px 4px;
+    font-size: 12px;
+    font-weight: 700;
 }}
-QLabel#previewDeckName {{ color: {tokens["text"]}; font-weight: 750; }}
-QLabel#previewDeckCount {{
+QToolButton#sceneChoice:checked {{
     background: {tokens["accent_soft"]};
-    color: {tokens["accent_ink"]};
-    border-radius: 9px;
-    font-weight: 800;
-    padding: 3px 7px;
+    border: 3px solid {tokens["accent"]};
+    padding: 4px 2px;
+}}
+QToolButton#sceneChoice:hover, QToolButton#sceneChoice:focus,
+QSpinBox#sceneOpacity:focus {{ border-color: {tokens["accent_ink"]}; }}
+QToolButton#sceneChoice:disabled, QSpinBox#sceneOpacity:disabled {{
+    background: {tokens["secondary"]};
+    color: {tokens["text_muted"]};
+    border-color: {tokens["border"]};
 }}
 QPushButton#previewStudy {{
     background: {tokens["accent"]};
@@ -732,6 +799,13 @@ QSlider::groove:horizontal {{
     background: {tokens["secondary"]};
     border-radius: 3px;
     height: 6px;
+}}
+QSlider::sub-page:horizontal {{
+    background: {tokens["accent"]};
+    border-radius: 3px;
+}}
+QSlider::handle:horizontal:disabled, QSlider::sub-page:horizontal:disabled {{
+    background: {tokens["border"]};
 }}
 QSlider::handle:horizontal {{
     background: {tokens["accent"]};

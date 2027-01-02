@@ -6,7 +6,7 @@
   "geometry": "",
   "zoom_factor": 1.0,
   "theme": {
-    "config_version": 6,
+    "config_version": 7,
     "enabled": true,
     "palette": "tangerine",
     "color_mode": "light",
@@ -18,7 +18,8 @@
     "motion": "system",
     "texture": false,
     "review_backdrop": true,
-    "village_opacity": 22,
+    "review_scene": "town-square",
+    "village_opacity": 35,
     "study_activity": true,
     "study_bunny": false,
     "check_updates": true,

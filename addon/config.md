@@ -11,11 +11,13 @@ updates the panel values as you move, resize, show, or hide Lofi Town.
 - `zoom_factor`: Web content scale, from 0.5 to 2.0.
 
 The `theme` section stores the selected Lofi Town accent, color mode, spacing,
-text scale, corner radius, motion, texture, and optional village background.
+text scale, corner radius, motion, texture, and optional flashcard background.
 The add-on leaves card templates and AnkiHub views unchanged.
 
-- `review_backdrop` shows the village behind cards. `village_opacity` accepts
-  5 to 35 percent. Low-resource mode hides the village.
+- `review_backdrop` shows the selected scene behind cards. Low-resource mode hides it.
+- `review_scene` accepts `town-square` (default), `fishing-pier`, `evernight-peak`,
+  `arctic`, `vivid-swamp` or `volcanic-island`.
+- `village_opacity` accepts 0 to 100 percent. The default is 35 percent.
 - `study_activity` shows a heatmap and streak on Decks. It counts answers
   from this computer by local date in each Anki profile, starting when enabled.
 - `study_bunny` adds a bunny and progress toward 25 daily answers on Decks.

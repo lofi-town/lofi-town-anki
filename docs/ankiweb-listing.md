@@ -13,12 +13,12 @@
 
 Keep the live Lofi Town beside your flashcards in a resizable Anki panel.
 
-![The live Lofi Town panel inside Anki](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.1/docs/images/lofi-town-panel.jpeg)
+![The live Lofi Town panel inside Anki](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.5.0/docs/images/lofi-town-panel.jpeg)
 
 ### Included
 
 - Dock Lofi Town on either side of Anki or pop it into a floating window.
-- Review with a faint village background and adjust its opacity.
+- Choose from six offline scenes. Preview a sample card and adjust the opacity from 0% to 100%.
 - See your daily streak and answer heatmap on Decks. Add an optional bunny
   companion that cheers you on for your first 25 answers each day.
 - Set or change a review goal from the reviewer, then follow a live countdown
@@ -33,7 +33,7 @@ Keep the live Lofi Town beside your flashcards in a resizable Anki panel.
   reduced motion, and low-resource mode.
 - Sign in with Google or Discord through the system browser.
 
-![Lofi Town appearance and study settings](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.4.1/docs/images/settings.png)
+![Flashcard backgrounds in Lofi Town settings](https://raw.githubusercontent.com/lofi-town/lofi-town-anki/v1.5.0/docs/images/settings.png)
 
 ### Collection safety
 

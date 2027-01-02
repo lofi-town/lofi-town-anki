@@ -7,6 +7,39 @@ from .configuration import normalize_config, theme_tokens
 from .session import SessionSummaryPayload
 
 
+def build_scene_script(config: dict[str, Any], package: str) -> str:
+    theme = normalize_config(config)
+    if (
+        not theme["enabled"]
+        or not theme["review_backdrop"]
+        or theme["low_resource"]
+        or not theme["village_opacity"]
+    ):
+        return ""
+    scene = theme["review_scene"]
+    base = f"/_addons/{package}"
+    image = json.dumps(f"url('{base}/resources/{scene}.webp')")
+    return f"""
+(() => {{
+  if (!document.getElementById("lofi-village-css")) {{
+    const link = document.createElement("link");
+    link.id = "lofi-village-css";
+    link.rel = "stylesheet";
+    link.href = {json.dumps(f"{base}/web/village.css")};
+    document.head.appendChild(link);
+  }}
+  const layer = document.getElementById("lofi-village")
+    || document.createElement("div");
+  layer.id = "lofi-village";
+  layer.setAttribute("aria-hidden", "true");
+  layer.dataset.scene = {json.dumps(scene)};
+  layer.style.opacity = {theme["village_opacity"] / 100};
+  layer.style.backgroundImage = {image};
+  if (!layer.isConnected) document.body.appendChild(layer);
+}})();
+""".strip()
+
+
 def _payload(config: dict[str, Any], view: str) -> dict[str, Any]:
     normalized = normalize_config(config)
     session_enabled = normalized["session_hud"]

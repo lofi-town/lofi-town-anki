@@ -20,6 +20,7 @@ from aqt.qt import (
     QMainWindow,
     QMessageBox,
     QMovie,
+    QPushButton,
     Qt,
     QTimer,
     QUrl,
@@ -27,7 +28,7 @@ from aqt.qt import (
 )
 
 from addon import update_dialog
-from addon.configuration import DEFAULT_CONFIG
+from addon.configuration import DEFAULT_CONFIG, REVIEW_SCENES
 from addon.dock import LofiTownDock
 from addon.fonts import load_cozy_font_family
 from addon.settings_dialog import ThemeSettingsDialog
@@ -447,6 +448,31 @@ def run_smoke(addon_path: Path) -> None:
             assert settings._update_button.text() == "Restart Anki to finish"
             assert settings.font().family() == font_family
             assert settings._preview_mascot.movie().isValid()
+            assert settings._scene_buttons["town-square"].isChecked()
+            assert settings._opacity_slider.value() == settings._opacity.value() == 35
+            for key, name in REVIEW_SCENES.items():
+                choice = settings._scene_buttons[key]
+                assert not choice.icon().isNull()
+                choice.click()
+                assert settings._draft["review_scene"] == key
+                assert settings._scene_title.text() == name
+                assert not settings._preview_card.grab().isNull()
+            answer = settings.findChild(QPushButton, "previewStudy")
+            answer.click()
+            assert "Tokyo" in settings._preview_card.text()
+            answer.click()
+            assert "[...]" in settings._preview_card.text()
+            settings._opacity_slider.setValue(100)
+            assert settings._opacity.value() == 100
+            settings._restore_defaults()
+            assert settings._scene_buttons["town-square"].isChecked()
+            assert settings._opacity_slider.value() == settings._opacity.value() == 35
+            assert not settings._save_button.isEnabled()
+            settings._scene_buttons["fishing-pier"].click()
+            settings._review_backdrop.click()
+            assert not settings._opacity_slider.isEnabled()
+            assert not settings._scene_buttons["town-square"].isEnabled()
+            settings._review_backdrop.click()
             settings._set_combo(settings._motion, "reduced")
             assert (
                 settings._preview_mascot.movie().state() == QMovie.MovieState.NotRunning
@@ -458,8 +484,10 @@ def run_smoke(addon_path: Path) -> None:
             assert settings._opacity.isEnabled()
             settings._low_resource.click()
             assert not settings._opacity.isEnabled()
+            assert not settings._scene_buttons["arctic"].isEnabled()
             settings._low_resource.click()
             settings._opacity.setValue(17)
+            assert settings._opacity_slider.value() == 17
             settings._activity.click()
             assert not settings._bunny.isEnabled()
             settings._check_updates.click()
@@ -479,6 +507,7 @@ def run_smoke(addon_path: Path) -> None:
             settings._save_and_close()
             assert saved_themes[0]["palette"] == "grape"
             assert saved_themes[0]["village_opacity"] == 17
+            assert saved_themes[0]["review_scene"] == "fishing-pier"
             assert saved_themes[0]["study_activity"] is False
             assert saved_themes[0]["check_updates"] is False
             settings.deleteLater()

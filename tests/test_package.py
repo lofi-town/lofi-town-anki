@@ -3,7 +3,8 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
-from scripts.package_addon import build_archive, validate_archive
+from addon.configuration import REVIEW_SCENES
+from scripts.package_addon import REQUIRED_FILES, build_archive, validate_archive
 
 
 def test_builds_flat_anki_addon_without_user_data(tmp_path: Path) -> None:
@@ -18,6 +19,8 @@ def test_builds_flat_anki_addon_without_user_data(tmp_path: Path) -> None:
     assert "TRADEMARKS.md" in names
     assert "__init__.py" in names
     assert "resources/animations/cozy-bunny.gif" in names
+    for key in REVIEW_SCENES:
+        assert f"resources/{key}.webp" in REQUIRED_FILES
     assert "web/cozy.css" in names
     assert "session.py" in names
     assert "resources/fonts/BricolageGrotesque.ttf" in names
